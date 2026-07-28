@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mute Contact</string>
+    <string name="home_empty_state">No groups yet. Create a group to decide who can ring your phone.</string>
+    <string name="group_status_can_ring">Can ring now</string>
+    <string name="group_status_silent">Silent right now</string>
+    <string name="contacts_permission_title">Contacts access needed</string>
+    <string name="contacts_permission_body">Mute Contact needs access to your contacts to let you assign people to groups and decide who can ring your phone.</string>
+    <string name="contacts_permission_action">Grant contacts access</string>
+    <string name="call_screening_role_title">Calls aren\'t being filtered yet</string>
+    <string name="call_screening_role_body">Mute Contact needs to be set as your call screening app to actually silence calls. Without this, groups and schedules have no effect on real calls.</string>
+    <string name="call_screening_role_action">Enable call screening</string>
+    <string name="sound_override_title">Calls may only vibrate, not ring</string>
+    <string name="sound_override_dnd_body">Allowed calls are meant to ring even if your phone is on silent or Do Not Disturb. Grant Do Not Disturb access so Mute Contact can override that.</string>
+    <string name="sound_override_dnd_action">Grant Do Not Disturb access</string>
+    <string name="sound_override_phone_state_body">Grant phone state access so the ringer override reverts automatically once a call ends, instead of staying changed.</string>
+    <string name="sound_override_phone_state_action">Grant phone state access</string>
+</resources>

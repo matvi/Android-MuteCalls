@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Read/select contacts for groups and individual overrides -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <!-- Set per-contact custom ringtone (CUSTOM_RINGTONE field) -->
+    <uses-permission android:name="android.permission.WRITE_CONTACTS" />
+    <!-- Log muted call attempts in the activity log -->
+    <uses-permission android:name="android.permission.READ_CALL_LOG" />
+    <!-- Local notifications (schedule changes, mute expiry) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Restore schedules/state after reboot -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Precise schedule boundary timing -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- Volume-tier nudging for approximated per-group volume -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- Lets an allowed call force ringer mode/volume to audible even when the phone
+         is on silent/vibrate/DND (granted via Settings, not a runtime dialog) -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <!-- Detects when a call ends so the ringer override above can be reverted -->
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <!-- Foreground service for reliable schedule evaluation -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+
+    <application
+        android:name=".MuteContactApp"
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.MuteContact">
+
+        <activity
+            android:name=".presentation.MainActivity"
+            android:exported="true"
+            android:theme="@style/Theme.MuteContact">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Screens/silences calls not on the allow-list; must be set as the
+             default call-screening app via RoleManager at runtime. -->
+        <service
+            android:name=".system.MuteCallScreeningService"
+            android:exported="true"
+            android:permission="android.permission.BIND_SCREENING_SERVICE">
+            <intent-filter>
+                <action android:name="android.telecom.CallScreeningService" />
+            </intent-filter>
+        </service>
+
+        <!-- Detects/suppresses notifications outside the allow-list; requires
+             the user to grant Notification Listener access in system settings. -->
+        <service
+            android:name=".system.MuteNotificationListenerService"
+            android:exported="true"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <receiver
+            android:name=".system.BootCompletedReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+    </application>
+
+</manifest>
