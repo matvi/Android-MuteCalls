@@ -36,6 +36,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.mutecontact.app.R
 import com.mutecontact.app.presentation.common.CallScreeningRoleBanner
 import com.mutecontact.app.presentation.common.ContactsPermissionBanner
+import com.mutecontact.app.presentation.common.NotificationSilenceCard
 import com.mutecontact.app.presentation.common.SoundOverrideBanner
 import com.mutecontact.app.presentation.common.SoundOverrideState
 import com.mutecontact.app.presentation.common.rememberCallScreeningRoleState
@@ -51,6 +52,15 @@ fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val isSilenceEnabled by viewModel.isSilenceEnabled.collectAsState()
+    val silenceCard: @Composable () -> Unit = {
+        NotificationSilenceCard(
+            isEnabled = isSilenceEnabled,
+            onEnabledChange = viewModel::setSilenceEnabled,
+            hasListenerAccess = viewModel::hasListenerAccess,
+            listenerComponent = viewModel.listenerComponent,
+        )
+    }
     val contactsPermissionState = rememberContactsPermissionState()
     val roleState = rememberCallScreeningRoleState()
     val soundOverrideState = rememberSoundOverrideState()
@@ -80,6 +90,7 @@ fun HomeScreen(
             uiState.isLoading -> LoadingState(padding)
             uiState.groups.isEmpty() -> EmptyState(
                 padding = padding,
+                silenceCard = silenceCard,
                 showRoleBanner = showRoleBanner,
                 onRequestRole = roleState.request,
                 showSoundOverrideBanner = showSoundOverrideBanner,
@@ -90,6 +101,7 @@ fun HomeScreen(
             else -> GroupList(
                 groups = uiState.groups,
                 padding = padding,
+                silenceCard = silenceCard,
                 showRoleBanner = showRoleBanner,
                 onRequestRole = roleState.request,
                 showSoundOverrideBanner = showSoundOverrideBanner,
@@ -113,6 +125,7 @@ private fun LoadingState(padding: PaddingValues) {
 @Composable
 private fun EmptyState(
     padding: PaddingValues,
+    silenceCard: @Composable () -> Unit,
     showRoleBanner: Boolean,
     onRequestRole: () -> Unit,
     showSoundOverrideBanner: Boolean,
@@ -125,6 +138,7 @@ private fun EmptyState(
             verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            silenceCard()
             Text(stringResource(R.string.home_empty_state))
             if (showRoleBanner) {
                 CallScreeningRoleBanner(onRequestRole = onRequestRole)
@@ -143,6 +157,7 @@ private fun EmptyState(
 private fun GroupList(
     groups: List<GroupUiState>,
     padding: PaddingValues,
+    silenceCard: @Composable () -> Unit,
     showRoleBanner: Boolean,
     onRequestRole: () -> Unit,
     showSoundOverrideBanner: Boolean,
@@ -157,6 +172,7 @@ private fun GroupList(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        item { silenceCard() }
         if (showRoleBanner) {
             item {
                 CallScreeningRoleBanner(onRequestRole = onRequestRole)

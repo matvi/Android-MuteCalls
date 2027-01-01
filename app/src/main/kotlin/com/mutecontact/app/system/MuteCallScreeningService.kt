@@ -7,6 +7,7 @@ import com.mutecontact.app.domain.model.CallDecision
 import com.mutecontact.app.domain.repository.ActivityLogRepository
 import com.mutecontact.app.domain.usecase.ResolveCallDecisionUseCase
 import com.mutecontact.app.system.audio.RingerOverrideController
+import com.mutecontact.app.system.notification.NotificationSilencer
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -23,7 +24,8 @@ import javax.inject.Inject
  * For CallDecision.Ring, [ringerOverrideController] forces the ringer audible even if
  * the phone is currently on vibrate/silent/DND - allowed calls are meant to override
  * the phone's own ringer configuration, not just ring if the phone happens to allow it.
- * The override is reverted by CallStateMonitor once the call ends.
+ * The override is reverted by CallStateMonitor once the call ends. Other apps'
+ * notifications stay silent meanwhile through NotificationSilencer.
  */
 @AndroidEntryPoint
 class MuteCallScreeningService : CallScreeningService() {
@@ -37,6 +39,9 @@ class MuteCallScreeningService : CallScreeningService() {
     @Inject
     lateinit var ringerOverrideController: RingerOverrideController
 
+    @Inject
+    lateinit var notificationSilencer: NotificationSilencer
+
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun onScreenCall(callDetails: Call.Details) {
@@ -49,6 +54,8 @@ class MuteCallScreeningService : CallScreeningService() {
         serviceScope.launch {
             when (val decision = resolveCallDecision(rawNumber)) {
                 is CallDecision.Ring -> {
+                    // Keep the "silence notifications" switch from muting this call.
+                    notificationSilencer.setAllowedCallRinging(true)
                     ringerOverrideController.applyOverride(decision.volumeTier)
                     respondToCall(
                         callDetails,

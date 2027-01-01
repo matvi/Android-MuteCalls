@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mutecontact.app.domain.model.Group
 import com.mutecontact.app.domain.repository.GroupRepository
+import com.mutecontact.app.system.notification.NotificationSilencer
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -26,7 +27,15 @@ data class HomeUiState(
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val groupRepository: GroupRepository,
+    private val notificationSilencer: NotificationSilencer,
 ) : ViewModel() {
+
+    val isSilenceEnabled: StateFlow<Boolean> = notificationSilencer.isEnabled
+    val listenerComponent = notificationSilencer.listenerComponent
+
+    fun hasListenerAccess(): Boolean = notificationSilencer.hasListenerAccess()
+
+    fun setSilenceEnabled(enabled: Boolean) = notificationSilencer.setEnabled(enabled)
 
     val uiState: StateFlow<HomeUiState> = groupRepository.observeGroups()
         .map { groups ->

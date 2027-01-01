@@ -11,8 +11,13 @@
     <string name="call_screening_role_body">Mute Contact needs to be set as your call screening app to actually silence calls. Without this, groups and schedules have no effect on real calls.</string>
     <string name="call_screening_role_action">Enable call screening</string>
     <string name="sound_override_title">Calls may only vibrate, not ring</string>
-    <string name="sound_override_dnd_body">Allowed calls are meant to ring even if your phone is on silent or Do Not Disturb. Grant Do Not Disturb access so Mute Contact can override that.</string>
+    <string name="sound_override_dnd_body">Allowed calls are meant to ring even if your phone is on silent or vibrate. Grant Do Not Disturb access so Mute Contact can turn the ringer on for them.</string>
     <string name="sound_override_dnd_action">Grant Do Not Disturb access</string>
     <string name="sound_override_phone_state_body">Grant phone state access so the ringer override reverts automatically once a call ends, instead of staying changed.</string>
     <string name="sound_override_phone_state_action">Grant phone state access</string>
+    <string name="silence_notifications_title">Silence all notifications</string>
+    <string name="silence_notifications_on">On: no app notification makes a sound or vibrates, including WhatsApp messages and calls and email. Notifications still show. Only allowed contacts ring. Keep the phone\'s own Do Not Disturb off.</string>
+    <string name="silence_notifications_off">Off: app notifications sound and vibrate as usual.</string>
+    <string name="silence_notifications_access_body">Nothing is silenced yet. Mute Contact needs notification access to silence other apps\' notifications.</string>
+    <string name="silence_notifications_access_action">Grant notification access</string>
 </resources>
