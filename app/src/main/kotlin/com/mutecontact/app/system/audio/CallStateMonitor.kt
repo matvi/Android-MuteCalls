@@ -7,6 +7,7 @@ import android.telephony.TelephonyCallback
 import android.telephony.TelephonyManager
 import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
+import com.mutecontact.app.system.notification.NotificationSilencer
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -24,6 +25,7 @@ import javax.inject.Singleton
 class CallStateMonitor @Inject constructor(
     @ApplicationContext private val context: Context,
     private val ringerOverrideController: RingerOverrideController,
+    private val notificationSilencer: NotificationSilencer,
 ) {
     private val telephonyManager: TelephonyManager? = context.getSystemService()
 
@@ -38,6 +40,11 @@ class CallStateMonitor @Inject constructor(
                     else -> if (wasRinging) {
                         wasRinging = false
                         ringerOverrideController.revertIfActive()
+                        notificationSilencer.setAllowedCallRinging(false)
+                    } else {
+                        // Also delivered once on registration. Clears an override left
+                        // behind by a call that never rang or by a killed process.
+                        ringerOverrideController.revertIfStale()
                     }
                 }
             }
